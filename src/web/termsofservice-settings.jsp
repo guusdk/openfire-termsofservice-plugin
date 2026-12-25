@@ -9,6 +9,7 @@
     errorPage="error.jsp"%>
 <%@ page import="org.igniterealtime.openfire.plugin.termsofservice.document.TosDocumentService" %>
 <%@ page import="org.jivesoftware.openfire.XMPPServer" %>
+<%@ page import="org.jivesoftware.util.JiveGlobals" %>
 
 <%@ taglib uri="admin" prefix="admin" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
@@ -52,7 +53,12 @@
             TermsOfServicePlugin.ENABLED.setValue(enabled);
             TermsOfServicePlugin.ANNOUNCED_PROTOCOL.setValue(blankToNull(announcedProtocol));
             TermsOfServicePlugin.ANNOUNCED_HOST.setValue(blankToNull(announcedHost));
-            TermsOfServicePlugin.ANNOUNCED_PORT.setValue(announcedPort);
+            if (announcedPort != null) {
+                TermsOfServicePlugin.ANNOUNCED_PORT.setValue(announcedPort);
+            } else {
+                // Unlike a text, a number cannot be set to null. Removing the property restores its default value.
+                JiveGlobals.deleteProperty(TermsOfServicePlugin.ANNOUNCED_PORT.getKey());
+            }
             TermsOfServicePlugin.ANNOUNCED_CONTEXT_ROOT.setValue(blankToNull(announcedContextRoot));
             webManager.logEvent("updated terms of service settings", "enabled = " + enabled + "\nannounced protocol = " + announcedProtocol + "\nannounced host = " + announcedHost + "\nannounced port = " + announcedPort + "\nannounced context root = " + announcedContextRoot);
             response.sendRedirect("termsofservice-settings.jsp?settingsSaved=true");
