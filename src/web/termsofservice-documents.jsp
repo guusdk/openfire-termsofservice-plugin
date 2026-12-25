@@ -6,6 +6,7 @@
         org.jivesoftware.util.CookieUtils,
         org.jivesoftware.util.ParamUtils,
         org.jivesoftware.util.StringUtils,
+        org.slf4j.LoggerFactory,
         java.util.HashMap,
         java.util.List,
         java.util.Map"
@@ -24,8 +25,7 @@
 
     final Cookie csrfCookie = CookieUtils.getCookie(request, "csrf");
     final String csrfParam = ParamUtils.getParameter(request, "csrf");
-    // Values stored in "errors" are i18n keys (resolved via <fmt:message> below), except "activate" which pairs
-    // a fixed key with a non-translatable technical detail via a <fmt:param>.
+    // Values stored in "errors" are i18n keys (resolved via <fmt:message> below).
     final Map<String, String> errors = new HashMap<>();
 
     final boolean createDraft = request.getParameter("createDraft") != null;
@@ -33,7 +33,7 @@
 
     if (createDraft || activate) {
         if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.csrf");
+            errors.put("csrf", "termsofservice.error.notSaved");
         }
     }
 
@@ -67,8 +67,13 @@
                 webManager.logEvent("activated terms of service version " + version, null);
                 response.sendRedirect("termsofservice-documents.jsp?activated=true");
                 return;
+            } catch (final IllegalArgumentException e) {
+                errors.put("activate", "termsofservice.user.error.versionGone");
+            } catch (final IllegalStateException e) {
+                errors.put("activate", "termsofservice.documents.error.notDraft");
             } catch (final Exception e) {
-                errors.put("activate", e.getMessage());
+                LoggerFactory.getLogger(TermsOfServicePlugin.class).error("Unable to activate terms-of-service document version '{}'.", version, e);
+                errors.put("activate", "termsofservice.documents.error.unexpected");
             }
         }
     }
@@ -100,7 +105,7 @@
 </c:if>
 <c:if test="${not empty errors['activate']}">
     <admin:infobox type="error">
-        <fmt:message key="termsofservice.documents.error.activateFailed"><fmt:param><c:out value="${errors['activate']}"/></fmt:param></fmt:message>
+        <fmt:message key="termsofservice.documents.error.activateFailed"><fmt:param><fmt:message key="${errors['activate']}"/></fmt:param></fmt:message>
     </admin:infobox>
 </c:if>
 <c:if test="${not empty errors['newVersion']}">
@@ -133,7 +138,7 @@
         <c:forEach var="doc" items="${documents}">
             <tr>
                 <td><c:out value="${doc.version}"/></td>
-                <td><c:out value="${doc.status}"/></td>
+                <td><fmt:message key="termsofservice.status.${doc.status}"/></td>
                 <td>
                     <fmt:formatDate value="${doc.createdAt}" pattern="yyyy-MM-dd HH:mm" var="createdAtFmt"/>
                     <fmt:message key="termsofservice.table.dateBy"><fmt:param value="${createdAtFmt}"/><fmt:param><c:out value="${doc.createdBy}"/></fmt:param></fmt:message>
@@ -189,7 +194,7 @@
                     <select id="copyFrom" name="copyFrom">
                         <option value=""><fmt:message key="termsofservice.documents.copyFrom.blank"/></option>
                         <c:forEach var="doc" items="${documents}">
-                            <option value="<c:out value="${doc.version}"/>"><c:out value="${doc.version}"/> (<c:out value="${doc.status}"/>)</option>
+                            <option value="<c:out value="${doc.version}"/>"><c:out value="${doc.version}"/> (<fmt:message key="termsofservice.status.${doc.status}"/>)</option>
                         </c:forEach>
                     </select>
                 </td>

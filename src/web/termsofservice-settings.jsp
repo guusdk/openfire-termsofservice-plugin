@@ -31,7 +31,7 @@
     final Map<String, String> errors = new HashMap<>();
     if (save) {
         if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.csrf");
+            errors.put("csrf", "termsofservice.error.notSaved");
         }
 
         final boolean enabled = ParamUtils.getBooleanParameter(request, "enabled", false);
@@ -120,9 +120,9 @@
 
 <p>
     <fmt:message key="termsofservice.settings.intro1"/>
-    <fmt:message key="termsofservice.settings.intro2"/>
-    <a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.documents.title"/></a>
-    <fmt:message key="termsofservice.settings.intro3"/>
+    <fmt:message key="termsofservice.settings.intro.manage">
+        <fmt:param><a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.documents.title"/></a></fmt:param>
+    </fmt:message>
 </p>
 
 <form action="termsofservice-settings.jsp" method="post">

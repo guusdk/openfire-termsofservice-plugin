@@ -24,7 +24,19 @@
     webManager.init(pageContext);
     final String username = ParamUtils.getParameter(request, "username");
     if (username == null || username.isBlank()) {
-        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "No username specified.");
+        // Not using sendError(): the page that it shows cannot display the characters of every language.
+        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+%>
+<html>
+<head>
+    <title><fmt:message key="termsofservice.user.pageTitle"/></title>
+    <meta name="pageID" content="user-summary"/>
+</head>
+<body>
+<admin:infobox type="error"><fmt:message key="termsofservice.user.error.noUsername"/></admin:infobox>
+</body>
+</html>
+<%
         return;
     }
 
@@ -41,7 +53,7 @@
     final boolean recordAcceptance = request.getParameter("recordAcceptance") != null;
     if (recordAcceptance) {
         if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.csrf");
+            errors.put("csrf", "termsofservice.error.notSaved");
         }
         final String versionToAccept = ParamUtils.getParameter(request, "versionToAccept");
         if (versionToAccept == null || versionToAccept.isBlank()) {
@@ -104,7 +116,12 @@
             <tr>
                 <td><c:out value="${record.version}"/></td>
                 <td><c:if test="${record.version eq currentVersion}"><fmt:message key="termsofservice.user.table.yes"/></c:if></td>
-                <td><c:out value="${record.mechanism}"/></td>
+                <td>
+                    <c:choose>
+                        <c:when test="${record.mechanism eq 'SASL2_TASK' or record.mechanism eq 'ADMIN'}"><fmt:message key="termsofservice.mechanism.${record.mechanism}"/></c:when>
+                        <c:otherwise><c:out value="${record.mechanism}"/></c:otherwise> <%-- A label that was chosen by something other than this plugin. --%>
+                    </c:choose>
+                </td>
                 <td><fmt:formatDate value="${record.acceptedAt}" pattern="yyyy-MM-dd HH:mm:ss"/></td>
             </tr>
         </c:forEach>
@@ -132,7 +149,7 @@
                     <select id="versionToAccept" name="versionToAccept">
                         <c:forEach var="doc" items="${allDocuments}">
                             <option value="<c:out value="${doc.version}"/>" ${doc.version eq currentVersion ? 'selected' : ''}>
-                                <c:out value="${doc.version}"/> (<c:out value="${doc.status}"/>)
+                                <c:out value="${doc.version}"/> (<fmt:message key="termsofservice.status.${doc.status}"/>)
                             </option>
                         </c:forEach>
                     </select>

@@ -44,7 +44,7 @@
     final boolean save = request.getParameter("save") != null;
     if (save) {
         if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.csrf");
+            errors.put("csrf", "termsofservice.error.notSaved");
         }
         if (document.getStatus() != TosDocumentStatus.DRAFT) {
             errors.put("save", "termsofservice.documentEdit.notEditable"); // rendered with the status as its {0} param below
@@ -83,7 +83,8 @@
 </c:if>
 <c:if test="${not empty errors['save']}">
     <admin:infobox type="error">
-        <fmt:message key="${errors['save']}"><fmt:param><c:out value="${document.status}"/></fmt:param></fmt:message>
+        <fmt:message key="termsofservice.status.${document.status}" var="statusLabel"/>
+        <fmt:message key="${errors['save']}"><fmt:param><c:out value="${statusLabel}"/></fmt:param></fmt:message>
     </admin:infobox>
 </c:if>
 
@@ -91,7 +92,8 @@
     <a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.nav.backToVersions"/></a>
 </p>
 
-<fmt:message key="termsofservice.documentEdit.boxTitle" var="boxTitle"><fmt:param value="${document.version}"/><fmt:param value="${document.status}"/></fmt:message>
+<fmt:message key="termsofservice.status.${document.status}" var="statusLabel"/>
+<fmt:message key="termsofservice.documentEdit.boxTitle" var="boxTitle"><fmt:param value="${document.version}"/><fmt:param value="${statusLabel}"/></fmt:message>
 <admin:contentBox title="${boxTitle}">
     <table>
         <tr>
@@ -130,18 +132,21 @@
             <input type="submit" name="save" value="<c:out value="${saveLabel}"/>"/>
         </form>
         <p>
-            <fmt:message key="termsofservice.documentEdit.notVisibleYet1"/>
-            <a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.documentEdit.notVisibleYetLink"/></a>.
+            <fmt:message key="termsofservice.documentEdit.notVisibleYet">
+                <fmt:param value="<a href='termsofservice-documents.jsp'>"/>
+                <fmt:param value="</a>"/>
+            </fmt:message>
         </p>
     </c:when>
     <c:otherwise>
-        <p><fmt:message key="termsofservice.documentEdit.notEditable"><fmt:param><c:out value="${document.status}"/></fmt:param></fmt:message></p>
+        <p><fmt:message key="termsofservice.documentEdit.notEditable"><fmt:param><c:out value="${statusLabel}"/></fmt:param></fmt:message></p>
         <pre style="white-space: pre-wrap; border: 1px solid #ccc; padding: 8px;"><%-- As above: the first line break is ignored by browsers. --%>
 <c:out value="${document.markdownBody}"/></pre>
         <p>
-            <fmt:message key="termsofservice.documentEdit.copyForward1"/>
-            <a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.documents.title"/></a>
-            <fmt:message key="termsofservice.documentEdit.copyForward2"><fmt:param><c:out value="${document.version}"/></fmt:param></fmt:message>
+            <fmt:message key="termsofservice.documentEdit.copyForward">
+                <fmt:param><a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.documents.title"/></a></fmt:param>
+                <fmt:param><c:out value="${document.version}"/></fmt:param>
+            </fmt:message>
         </p>
     </c:otherwise>
     </c:choose>
