@@ -38,8 +38,8 @@ import java.util.function.BooleanSupplier;
 
 /**
  * The SASL2 task ({@link Sasl2TaskProvider}) that enforces terms-of-service acceptance during authentication,
- * implementing the "SASL2 Terms of Service Task" specification (a ProtoXEP at the time this plugin was
- * written; the XEP number is not yet assigned).
+ * implementing <a href="https://xmpp.org/extensions/xep-0520.html">XEP-0520: SASL2 Terms of Service Acceptance
+ * Task</a>.
  *
  * This class is one caller of {@link TosAcceptanceService} and {@link TosDocumentService}, not a special one: it
  * holds no state of its own about who has accepted what, or about which versions exist. See

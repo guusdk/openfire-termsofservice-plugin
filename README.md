@@ -10,7 +10,7 @@ Issues may be reported to the [forums](https://discourse.igniterealtime.org) or 
 
 Requires users to explicitly accept the current terms of service before their authentication completes, and serves the terms themselves publicly over HTTP, so a user (or their client) can read them without needing to authenticate first.
 
-The only enforcement mechanism this plugin currently ships is a SASL2 task, implementing the "SASL2 Terms of Service Acceptance Task" specification (a ProtoXEP awaiting a XEP number at the time of writing). The plugin's document repository and acceptance records are deliberately kept independent of that mechanism, so that a future non-SASL2 way of obtaining acceptance can be added later without changing either.
+The only enforcement mechanism this plugin currently ships is a SASL2 task, implementing [XEP-0520: SASL2 Terms of Service Acceptance Task](https://xmpp.org/extensions/xep-0520.html). The plugin's document repository and acceptance records are deliberately kept independent of that mechanism, so that a future non-SASL2 way of obtaining acceptance can be added later without changing either.
 
 ## Installation
 

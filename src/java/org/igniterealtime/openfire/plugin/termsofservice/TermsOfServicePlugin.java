@@ -42,9 +42,10 @@ import java.io.File;
  * kept separate from those two concerns.
  *
  * At the time this plugin was written, the only shipped way to obtain acceptance is
- * {@link Sasl2TosTaskProvider}, a SASL2 task implementing the "SASL2 Terms of Service Task"
- * specification (a ProtoXEP; the XEP number is not yet assigned). It is registered here the same way any future
- * mechanism would be: as one more caller of {@link TosAcceptanceService}, with no special standing of its own.
+ * {@link Sasl2TosTaskProvider}, a SASL2 task implementing
+ * <a href="https://xmpp.org/extensions/xep-0520.html">XEP-0520: SASL2 Terms of Service Acceptance Task</a>. It is
+ * registered here the same way any future mechanism would be: as one more caller of {@link TosAcceptanceService},
+ * with no special standing of its own.
  * See that interface's Javadoc for what's involved in adding another mechanism later.
  *
  * <h2>Jetty integration point</h2>
