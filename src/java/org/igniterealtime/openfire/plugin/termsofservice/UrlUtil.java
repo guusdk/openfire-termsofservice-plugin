@@ -18,6 +18,8 @@ package org.igniterealtime.openfire.plugin.termsofservice;
 import org.jivesoftware.openfire.XMPPServer;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.Locale;
 
 /**
  * Computes the URL that is handed to peers for reading the terms of service, the same way the HTTP File Upload
@@ -83,7 +85,26 @@ public class UrlUtil
         return url.toString();
     }
 
-    private static boolean isBlank(@javax.annotation.Nullable final String value)
+    /**
+     * Whether a URL uses one of the protocols (http or https) that a browser can use to retrieve the terms of
+     * service. As the announced protocol is free text, this is not true for every announced URL.
+     *
+     * @param url the URL to check (can be null).
+     * @return true if the URL is an http or https URL, otherwise false.
+     */
+    public static boolean isWebUrl(@Nullable final String url)
+    {
+        if (url == null) {
+            return false;
+        }
+        final String lowercase = url.toLowerCase(Locale.ROOT);
+        return lowercase.startsWith("http://") || lowercase.startsWith("https://");
+    }
+
+    /**
+     * Whether a value is absent or has no visible characters.
+     */
+    private static boolean isBlank(@Nullable final String value)
     {
         return value == null || value.isBlank();
     }

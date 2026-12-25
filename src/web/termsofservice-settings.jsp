@@ -78,7 +78,10 @@
     pageContext.setAttribute("announcedPort", TermsOfServicePlugin.ANNOUNCED_PORT.getValue());
     pageContext.setAttribute("announcedContextRoot", TermsOfServicePlugin.ANNOUNCED_CONTEXT_ROOT.getValue());
     pageContext.setAttribute("defaultPath", UrlUtil.DEFAULT_PATH);
-    pageContext.setAttribute("effectiveUrl", UrlUtil.getAnnouncedTermsUrl());
+    final String effectiveUrl = UrlUtil.getAnnouncedTermsUrl();
+    pageContext.setAttribute("effectiveUrl", effectiveUrl);
+    // The protocol is free text. Only show a clickable link for the protocols that a browser can use to read the terms.
+    pageContext.setAttribute("effectiveUrlIsLink", UrlUtil.isWebUrl(effectiveUrl));
 %>
 <%!
     // Small helper so an admin clearing a field back to blank stores "unset" rather than an empty string.
@@ -123,10 +126,10 @@
 </p>
 
 <form action="termsofservice-settings.jsp" method="post">
-    <input type="hidden" name="csrf" value="${admin:escapeHTMLTags(csrf)}"/>
+    <input type="hidden" name="csrf" value="<c:out value="${csrf}"/>"/>
 
     <fmt:message key="termsofservice.settings.enable.title" var="enableTitle"/>
-    <admin:contentBox title="${admin:escapeHTMLTags(enableTitle)}">
+    <admin:contentBox title="${enableTitle}">
         <p>
             <label>
                 <input type="checkbox" name="enabled" value="true" ${enabled ? 'checked' : ''}/>
@@ -139,7 +142,7 @@
     </admin:contentBox>
 
     <fmt:message key="termsofservice.settings.announce.title" var="announceTitle"/>
-    <admin:contentBox title="${admin:escapeHTMLTags(announceTitle)}">
+    <admin:contentBox title="${announceTitle}">
         <p>
             <fmt:message key="termsofservice.settings.announce.help"/>
         </p>
@@ -147,33 +150,36 @@
             <tr>
                 <td><label for="announcedProtocol"><fmt:message key="termsofservice.settings.announce.protocol"/></label></td>
                 <td><input type="text" id="announcedProtocol" name="announcedProtocol" size="10"
-                           value="${admin:escapeHTMLTags(announcedProtocol)}" placeholder="https"/></td>
+                           value="<c:out value="${announcedProtocol}"/>" placeholder="https"/></td>
             </tr>
             <fmt:message key="termsofservice.settings.announce.host.placeholder" var="hostPlaceholder"/>
             <fmt:message key="termsofservice.settings.announce.port.placeholder" var="portPlaceholder"/>
             <tr>
                 <td><label for="announcedHost"><fmt:message key="termsofservice.settings.announce.host"/></label></td>
                 <td><input type="text" id="announcedHost" name="announcedHost" size="30"
-                           value="${admin:escapeHTMLTags(announcedHost)}" placeholder="${admin:escapeHTMLTags(hostPlaceholder)}"/></td>
+                           value="<c:out value="${announcedHost}"/>" placeholder="<c:out value="${hostPlaceholder}"/>"/></td>
             </tr>
             <tr>
                 <td><label for="announcedPort"><fmt:message key="termsofservice.settings.announce.port"/></label></td>
                 <td><input type="text" id="announcedPort" name="announcedPort" size="6"
-                           value="${admin:escapeHTMLTags(announcedPort)}" placeholder="${admin:escapeHTMLTags(portPlaceholder)}"/></td>
+                           value="<c:out value="${announcedPort}"/>" placeholder="<c:out value="${portPlaceholder}"/>"/></td>
             </tr>
             <tr>
                 <td><label for="announcedContextRoot"><fmt:message key="termsofservice.settings.announce.path"/></label></td>
                 <td><input type="text" id="announcedContextRoot" name="announcedContextRoot" size="30"
-                           value="${admin:escapeHTMLTags(announcedContextRoot)}" placeholder="${admin:escapeHTMLTags(defaultPath)}"/></td>
+                           value="<c:out value="${announcedContextRoot}"/>" placeholder="<c:out value="${defaultPath}"/>"/></td>
             </tr>
         </table>
         <p>
-            <fmt:message key="termsofservice.settings.announce.effective"/> <a href="${admin:escapeHTMLTags(effectiveUrl)}"><c:out value="${effectiveUrl}"/></a>
+            <fmt:message key="termsofservice.settings.announce.effective"/> <c:choose>
+                <c:when test="${effectiveUrlIsLink}"><a href="<c:out value="${effectiveUrl}"/>"><c:out value="${effectiveUrl}"/></a></c:when>
+                <c:otherwise><c:out value="${effectiveUrl}"/></c:otherwise>
+            </c:choose>
         </p>
     </admin:contentBox>
 
     <fmt:message key="termsofservice.settings.save" var="saveSettingsLabel"/>
-    <input type="submit" name="save" value="${admin:escapeHTMLTags(saveSettingsLabel)}"/>
+    <input type="submit" name="save" value="<c:out value="${saveSettingsLabel}"/>"/>
 </form>
 
 </body>

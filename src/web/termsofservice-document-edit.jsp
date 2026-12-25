@@ -67,7 +67,7 @@
 %>
 <html>
 <head>
-    <title><fmt:message key="termsofservice.documentEdit.pageTitle"><fmt:param><c:out value="${document.version}"/></value></fmt:param></fmt:message></title>
+    <title><fmt:message key="termsofservice.documentEdit.pageTitle"><fmt:param><c:out value="${document.version}"/></fmt:param></fmt:message></title>
     <meta name="pageID" content="termsofservice-documents"/>
 </head>
 <body>
@@ -91,8 +91,8 @@
     <a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.nav.backToVersions"/></a>
 </p>
 
-<fmt:message key="termsofservice.documentEdit.boxTitle" var="boxTitle"><fmt:param><c:out value="${document.version}"/></fmt:param><fmt:param><c:out value="${document.status}"/></fmt:param></fmt:message>
-<admin:contentBox title="${admin:escapeHTMLTags(boxTitle)}">
+<fmt:message key="termsofservice.documentEdit.boxTitle" var="boxTitle"><fmt:param value="${document.version}"/><fmt:param value="${document.status}"/></fmt:message>
+<admin:contentBox title="${boxTitle}">
     <table>
         <tr>
             <td><fmt:message key="termsofservice.documentEdit.createdLabel"/></td>
@@ -119,14 +119,15 @@
     <c:choose>
     <c:when test="${editable}">
         <form action="termsofservice-document-edit.jsp" method="post">
-            <input type="hidden" name="csrf" value="${admin:escapeHTMLTags(csrf)}"/>
-            <input type="hidden" name="version" value="${admin:escapeHTMLTags(document.version)}"/>
+            <input type="hidden" name="csrf" value="<c:out value="${csrf}"/>"/>
+            <input type="hidden" name="version" value="<c:out value="${document.version}"/>"/>
             <p>
                 <label for="body"><fmt:message key="termsofservice.documentEdit.bodyLabel"/></label><br/>
-                <textarea id="body" name="body" rows="24" cols="100"><c:out value="${document.markdownBody}"/></textarea>
+                <textarea id="body" name="body" rows="24" cols="100"><%-- Browsers ignore the first line break in a text area: this one keeps a line break at the start of the text. --%>
+<c:out value="${document.markdownBody}"/></textarea>
             </p>
             <fmt:message key="termsofservice.documentEdit.save" var="saveLabel"/>
-            <input type="submit" name="save" value="${admin:escapeHTMLTags(saveLabel)}"/>
+            <input type="submit" name="save" value="<c:out value="${saveLabel}"/>"/>
         </form>
         <p>
             <fmt:message key="termsofservice.documentEdit.notVisibleYet1"/>
@@ -135,7 +136,8 @@
     </c:when>
     <c:otherwise>
         <p><fmt:message key="termsofservice.documentEdit.notEditable"><fmt:param><c:out value="${document.status}"/></fmt:param></fmt:message></p>
-        <pre style="white-space: pre-wrap; border: 1px solid #ccc; padding: 8px;"><c:out value="${document.markdownBody}"/></pre>
+        <pre style="white-space: pre-wrap; border: 1px solid #ccc; padding: 8px;"><%-- As above: the first line break is ignored by browsers. --%>
+<c:out value="${document.markdownBody}"/></pre>
         <p>
             <fmt:message key="termsofservice.documentEdit.copyForward1"/>
             <a href="termsofservice-documents.jsp"><fmt:message key="termsofservice.documents.title"/></a>

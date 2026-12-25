@@ -100,7 +100,7 @@
 </c:if>
 <c:if test="${not empty errors['activate']}">
     <admin:infobox type="error">
-        <fmt:message key="termsofservice.documents.error.activateFailed"><fmt:param value="${errors['activate']}"/></fmt:message>
+        <fmt:message key="termsofservice.documents.error.activateFailed"><fmt:param><c:out value="${errors['activate']}"/></fmt:param></fmt:message>
     </admin:infobox>
 </c:if>
 <c:if test="${not empty errors['newVersion']}">
@@ -116,7 +116,7 @@
 </admin:infobox>
 
 <fmt:message key="termsofservice.documents.title" var="documentsTitle"/>
-<admin:contentBox title="${admin:escapeHTMLTags(documentsTitle)}">
+<admin:contentBox title="${documentsTitle}">
     <table class="jive-table" cellpadding="3" cellspacing="0" border="0" width="100%">
         <thead>
         <tr>
@@ -153,13 +153,13 @@
                     </a>
                     <c:if test="${doc.status eq 'DRAFT'}">
                         |
-                        <fmt:message key="termsofservice.documents.confirmActivate" var="confirmActivateMsg"><fmt:param><c:out value="${doc.version}"/></fmt:param></fmt:message>
+                        <fmt:message key="termsofservice.documents.confirmActivate" var="confirmActivateMsg"><fmt:param value="${doc.version}"/></fmt:message>
                         <fmt:message key="termsofservice.action.activate" var="activateLabel"/>
                         <form style="display:inline" action="termsofservice-documents.jsp" method="post">
-                            <input type="hidden" name="csrf" value="${admin:escapeHTMLTags(csrf)}"/>
-                            <input type="hidden" name="version" value="${admin:escapeHTMLTags(doc.version)}"/>
-                            <input type="submit" name="activate" value="${admin:escapeHTMLTags(activateLabel)}"
-                                   onclick="return confirm('${admin:escapeHTMLTags(confirmActivateMsg)}');"/>
+                            <input type="hidden" name="csrf" value="<c:out value="${csrf}"/>"/>
+                            <input type="hidden" name="version" value="<c:out value="${doc.version}"/>"/>
+                            <input type="submit" name="activate" value="<c:out value="${activateLabel}"/>"
+                                   data-confirm="<c:out value="${confirmActivateMsg}"/>" onclick="return confirm(this.getAttribute('data-confirm'));"/>
                         </form>
                     </c:if>
                 </td>
@@ -173,15 +173,15 @@
 </admin:contentBox>
 
 <fmt:message key="termsofservice.documents.createNew.title" var="createNewTitle"/>
-<admin:contentBox title="${admin:escapeHTMLTags(createNewTitle)}">
+<admin:contentBox title="${createNewTitle}">
     <form action="termsofservice-documents.jsp" method="post">
-        <input type="hidden" name="csrf" value="${admin:escapeHTMLTags(csrf)}"/>
+        <input type="hidden" name="csrf" value="<c:out value="${csrf}"/>"/>
         <table>
             <tr>
                 <td><label for="newVersion"><fmt:message key="termsofservice.documents.newVersion.label"/></label></td>
                 <fmt:message key="termsofservice.documents.newVersion.placeholder" var="newVersionPlaceholder"/>
                 <td><input type="text" id="newVersion" name="newVersion" size="30"
-                           placeholder="${admin:escapeHTMLTags(newVersionPlaceholder)}"/></td>
+                           placeholder="<c:out value="${newVersionPlaceholder}"/>"/></td>
             </tr>
             <tr>
                 <td><label for="copyFrom"><fmt:message key="termsofservice.documents.copyFrom.label"/></label></td>
@@ -189,14 +189,14 @@
                     <select id="copyFrom" name="copyFrom">
                         <option value=""><fmt:message key="termsofservice.documents.copyFrom.blank"/></option>
                         <c:forEach var="doc" items="${documents}">
-                            <option value="${admin:escapeHTMLTags(doc.version)}"><c:out value="${doc.version}"/> (<c:out value="${doc.status}"/>)</option>
+                            <option value="<c:out value="${doc.version}"/>"><c:out value="${doc.version}"/> (<c:out value="${doc.status}"/>)</option>
                         </c:forEach>
                     </select>
                 </td>
             </tr>
         </table>
         <fmt:message key="termsofservice.documents.create" var="createLabel"/>
-        <input type="submit" name="createDraft" value="${admin:escapeHTMLTags(createLabel)}"/>
+        <input type="submit" name="createDraft" value="<c:out value="${createLabel}"/>"/>
     </form>
 </admin:contentBox>
 

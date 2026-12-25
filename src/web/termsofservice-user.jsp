@@ -88,8 +88,8 @@
     <admin:infobox type="error"><fmt:message key="${errors['versionToAccept']}"/></admin:infobox>
 </c:if>
 
-<fmt:message key="termsofservice.user.history.title" var="historyTitle"><fmt:param><c:out value="${username}"/></fmt:param></fmt:message>
-<admin:contentBox title="${admin:escapeHTMLTags(historyTitle)}">
+<fmt:message key="termsofservice.user.history.title" var="historyTitle"><fmt:param value="${username}"/></fmt:message>
+<admin:contentBox title="${historyTitle}">
     <table class="jive-table" cellpadding="3" cellspacing="0" border="0" width="100%">
         <thead>
         <tr>
@@ -116,22 +116,22 @@
 </admin:contentBox>
 
 <fmt:message key="termsofservice.user.record.title" var="recordTitle"/>
-<admin:contentBox title="${admin:escapeHTMLTags(recordTitle)}">
+<admin:contentBox title="${recordTitle}">
     <p>
         <fmt:message key="termsofservice.user.record.help"/>
     </p>
-    <fmt:message key="termsofservice.user.record.confirm" var="confirmMsg"><fmt:param><c:out value="${username}"/></fmt:param></fmt:message>
+    <fmt:message key="termsofservice.user.record.confirm" var="confirmMsg"><fmt:param value="${username}"/></fmt:message>
     <fmt:message key="termsofservice.user.record.submit" var="submitLabel"/>
     <form action="termsofservice-user.jsp" method="post">
-        <input type="hidden" name="csrf" value="${admin:escapeHTMLTags(csrf)}"/>
-        <input type="hidden" name="username" value="${admin:escapeHTMLTags(username)}"/>
+        <input type="hidden" name="csrf" value="<c:out value="${csrf}"/>"/>
+        <input type="hidden" name="username" value="<c:out value="${username}"/>"/>
         <table>
             <tr>
                 <td><label for="versionToAccept"><fmt:message key="termsofservice.user.record.versionLabel"/></label></td>
                 <td>
                     <select id="versionToAccept" name="versionToAccept">
                         <c:forEach var="doc" items="${allDocuments}">
-                            <option value="${admin:escapeHTMLTags(doc.version)}" ${doc.version eq currentVersion ? 'selected' : ''}>
+                            <option value="<c:out value="${doc.version}"/>" ${doc.version eq currentVersion ? 'selected' : ''}>
                                 <c:out value="${doc.version}"/> (<c:out value="${doc.status}"/>)
                             </option>
                         </c:forEach>
@@ -139,8 +139,8 @@
                 </td>
             </tr>
         </table>
-        <input type="submit" name="recordAcceptance" value="${admin:escapeHTMLTags(submitLabel)}"
-               onclick="return confirm('${admin:escapeHTMLTags(confirmMsg)}');"/>
+        <input type="submit" name="recordAcceptance" value="<c:out value="${submitLabel}"/>"
+               data-confirm="<c:out value="${confirmMsg}"/>" onclick="return confirm(this.getAttribute('data-confirm'));"/>
     </form>
 </admin:contentBox>
 
