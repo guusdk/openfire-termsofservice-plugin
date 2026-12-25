@@ -54,17 +54,17 @@ import java.util.function.BooleanSupplier;
  *    </continue>
  * C: <next xmlns='urn:xmpp:sasl:2' task='TOS-ACCEPT'/>
  * S: <task-data xmlns='urn:xmpp:sasl:2'>
- *      <terms xmlns='urn:xmpp:termsofservice:0' version='2026-01'>https://example.org/tos/terms</terms>
+ *      <terms xmlns='urn:xmpp:tos:0' version='2026-01'>https://example.org/tos/terms</terms>
  *    </task-data>
  * C: <task-data xmlns='urn:xmpp:sasl:2'>
- *      <accept xmlns='urn:xmpp:termsofservice:0' version='2026-01'/>
+ *      <accept xmlns='urn:xmpp:tos:0' version='2026-01'/>
  *    </task-data>
  * S: <success xmlns='urn:xmpp:sasl:2'>...</success>
  * }</pre>
  */
 public class Sasl2TosTaskProvider implements Sasl2TaskProvider
 {
-    public static final String NAMESPACE = "urn:xmpp:termsofservice:0";
+    public static final String NAMESPACE = "urn:xmpp:tos:0";
     public static final String TASK_NAME = "TOS-ACCEPT";
 
     private final TosDocumentService documentService;
