@@ -22,8 +22,8 @@ import java.util.Objects;
 /**
  * One recorded acceptance of one version of the terms of service by one account.
  *
- * Acceptances are never updated or deleted: a new version being accepted produces a new record, so that
- * {@link TosAcceptanceService#getAcceptanceHistory(String)} is a genuine audit trail rather than a single
+ * Acceptances are never updated, and only deleted together with their account: a new version being accepted produces
+ * a new record, so that {@link TosAcceptanceService#getAcceptanceHistory(String)} is a genuine audit trail rather than a single
  * overwritten "last known" fact.
  */
 public final class TosAcceptanceRecord

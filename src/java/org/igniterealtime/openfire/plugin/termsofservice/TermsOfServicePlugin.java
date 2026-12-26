@@ -17,6 +17,7 @@ package org.igniterealtime.openfire.plugin.termsofservice;
 
 import org.eclipse.jetty.ee8.webapp.WebAppContext;
 import org.igniterealtime.openfire.plugin.termsofservice.acceptance.DefaultTosAcceptanceService;
+import org.igniterealtime.openfire.plugin.termsofservice.acceptance.DeletedUserListener;
 import org.igniterealtime.openfire.plugin.termsofservice.acceptance.TosAcceptanceService;
 import org.igniterealtime.openfire.plugin.termsofservice.document.DefaultTosDocumentService;
 import org.igniterealtime.openfire.plugin.termsofservice.document.TosDocumentService;
@@ -26,6 +27,7 @@ import org.jivesoftware.admin.AuthCheckFilter;
 import org.jivesoftware.openfire.XMPPServer;
 import org.jivesoftware.openfire.container.Plugin;
 import org.jivesoftware.openfire.container.PluginManager;
+import org.jivesoftware.openfire.event.UserEventDispatcher;
 import org.jivesoftware.openfire.http.HttpBindManager;
 import org.jivesoftware.openfire.sasl.task.Sasl2TaskManager;
 import org.jivesoftware.util.SystemProperty;
@@ -125,12 +127,16 @@ public class TermsOfServicePlugin implements Plugin
     private TosAcceptanceService acceptanceService;
     private TosDocumentService documentService;
     private Sasl2TosTaskProvider taskProvider;
+    private DeletedUserListener deletedUserListener;
 
     @Override
     public void initializePlugin(@Nonnull final PluginManager manager, @Nonnull final File pluginDirectory)
     {
         acceptanceService = new DefaultTosAcceptanceService();
         documentService = new DefaultTosDocumentService();
+
+        deletedUserListener = new DeletedUserListener(acceptanceService);
+        UserEventDispatcher.addListener(deletedUserListener);
 
         taskProvider = new Sasl2TosTaskProvider(documentService, acceptanceService, ENABLED::getValue, UrlUtil::getAnnouncedTermsUrl);
         Sasl2TaskManager.getInstance().register(taskProvider);
@@ -155,6 +161,11 @@ public class TermsOfServicePlugin implements Plugin
         if (taskProvider != null) {
             Sasl2TaskManager.getInstance().unregister(taskProvider);
             taskProvider = null;
+        }
+
+        if (deletedUserListener != null) {
+            UserEventDispatcher.removeListener(deletedUserListener);
+            deletedUserListener = null;
         }
 
         if ( context != null )

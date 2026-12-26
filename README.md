@@ -39,6 +39,7 @@ Open any user's properties page and look for **Terms of Service** among the othe
 * A client that does not implement the SASL2 task cannot authenticate while the requirement applies to its account. Per the base SASL2 specification (XEP-0388), it will still receive a human-readable explanation before it has to abort.
 * Only clients speaking SASL2 (XEP-0388) are affected by the SASL2 task. If this server also permits the legacy SASL profile of RFC 6120, or any other authentication path that bypasses SASL2, this requirement is not enforced on that path; see the specification's Security Considerations.
 * An acceptance obtained some other way (a support interaction, a signed agreement) can be recorded by an administrator on the user's behalf, and counts the same as one obtained through the SASL2 task.
+* When Openfire deletes a user, the acceptances of that user are deleted too. Make a copy of them first if they need to be kept. Users that are deleted outside of Openfire (for example in an LDAP directory), or while this plugin is not running, keep their acceptances: these then apply to a new user with the same name.
 
 ### Extending this plugin
 

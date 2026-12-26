@@ -144,6 +144,12 @@
         An acceptance obtained some other way (a support interaction, a signed agreement) can be recorded by an
         administrator on the user's behalf, and counts the same as one obtained through the SASL2 task.
     </li>
+    <li>
+        When Openfire deletes a user, the acceptances of that user are deleted too. Make a copy of them first if
+        they need to be kept. Users that are deleted outside of Openfire (for example in an LDAP directory), or
+        while this plugin is not running, keep their acceptances: these then apply to a new user with the same
+        name.
+    </li>
 </ul>
 
 <h3>Extending this plugin</h3>

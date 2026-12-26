@@ -48,6 +48,8 @@ public class DefaultTosAcceptanceService implements TosAcceptanceService
 
     private static final String SELECT_HISTORY = "SELECT username, version, mechanism, acceptedAt FROM ofTosAcceptance WHERE username=? ORDER BY acceptedAt DESC";
 
+    private static final String DELETE_ALL = "DELETE FROM ofTosAcceptance WHERE username=?";
+
     @Override
     public boolean hasAccepted(@Nonnull final String username, @Nonnull final String version)
     {
@@ -137,6 +139,24 @@ public class DefaultTosAcceptanceService implements TosAcceptanceService
             DbConnectionManager.closeConnection(rs, pstmt, con);
         }
         return result;
+    }
+
+    @Override
+    public void deleteAcceptances(@Nonnull final String username)
+    {
+        Connection con = null;
+        PreparedStatement pstmt = null;
+        try {
+            con = DbConnectionManager.getConnection();
+            pstmt = con.prepareStatement(DELETE_ALL);
+            pstmt.setString(1, username);
+            final int count = pstmt.executeUpdate();
+            Log.debug("Removed {} terms-of-service acceptance(s) of user '{}'.", count, username);
+        } catch (final SQLException e) {
+            throw new RuntimeException("Unable to remove the terms-of-service acceptances of user '" + username + "'. These will apply to a new user with the same name.", e);
+        } finally {
+            DbConnectionManager.closeConnection(pstmt, con);
+        }
     }
 
     @Nonnull

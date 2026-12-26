@@ -71,4 +71,13 @@ public interface TosAcceptanceService
      */
     @Nonnull
     List<TosAcceptanceRecord> getAcceptanceHistory(@Nonnull String username);
+
+    /**
+     * Removes every acceptance on record for the given account. Intended for an account that is deleted: its
+     * acceptances must not apply to a new account with the same name.
+     *
+     * @param username the account (cannot be null).
+     * @throws RuntimeException if the acceptances cannot be removed, for example due to a database failure.
+     */
+    void deleteAcceptances(@Nonnull String username);
 }
