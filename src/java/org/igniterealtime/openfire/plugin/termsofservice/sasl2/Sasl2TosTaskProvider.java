@@ -222,6 +222,8 @@ public class Sasl2TosTaskProvider implements Sasl2TaskProvider
                 // again on a later connection (until the version changes). An anonymous session has no such
                 // account: its acceptance covers only this one negotiation, which is why getOfferedTasks() offers
                 // this task on every anonymous authentication rather than trying to remember a prior one.
+                // There is no need to check TosDocument#isAcceptable(): the offered document was current when it was
+                // offered, so it cannot be a draft. At most, it has been replaced since.
                 try {
                     acceptanceService.recordAcceptance(username, offeredDocument.getVersion(), AcceptanceMechanism.SASL2_TASK.label());
                 } catch (final RuntimeException e) {

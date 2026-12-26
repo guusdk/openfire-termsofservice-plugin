@@ -11,7 +11,9 @@
         org.slf4j.LoggerFactory,
         java.util.HashMap,
         java.util.List,
-        java.util.Map"
+        java.util.Map,
+        java.util.Optional,
+        java.util.stream.Collectors"
     errorPage="error.jsp"%>
 <%@ page import="java.nio.charset.StandardCharsets" %>
 <%@ page import="java.net.URLEncoder" %>
@@ -66,8 +68,14 @@
         final String versionToAccept = ParamUtils.getParameter(request, "versionToAccept");
         if (versionToAccept == null || versionToAccept.isBlank()) {
             errors.put("versionToAccept", "termsofservice.user.error.chooseVersion");
-        } else if (documentService.getByVersion(versionToAccept).isEmpty()) {
-            errors.put("versionToAccept", "termsofservice.user.error.versionGone");
+        } else {
+            final Optional<TosDocument> documentToAccept = documentService.getByVersion(versionToAccept);
+            if (documentToAccept.isEmpty()) {
+                errors.put("versionToAccept", "termsofservice.user.error.versionGone");
+            } else if (!documentToAccept.get().isAcceptable()) {
+                LoggerFactory.getLogger(TermsOfServicePlugin.class).debug("Refusing to record the acceptance of version '{}' by user '{}': it is a draft.", versionToAccept, username);
+                errors.put("versionToAccept", "termsofservice.user.error.chooseVersion");
+            }
         }
         if (errors.isEmpty()) {
             acceptanceService.recordAcceptance(username, versionToAccept, AcceptanceMechanism.ADMIN.label());
@@ -83,8 +91,8 @@
     final List<TosAcceptanceRecord> history = acceptanceService.getAcceptanceHistory(username);
     pageContext.setAttribute("history", history);
 
-    final List<TosDocument> allDocuments = documentService.getAll();
-    pageContext.setAttribute("allDocuments", allDocuments);
+    final List<TosDocument> acceptableDocuments = documentService.getAll().stream().filter(TosDocument::isAcceptable).collect(Collectors.toList());
+    pageContext.setAttribute("acceptableDocuments", acceptableDocuments);
     pageContext.setAttribute("currentVersion", documentService.getCurrent().map(TosDocument::getVersion).orElse(null));
 %>
 <html>
@@ -154,7 +162,7 @@
                 <td><label for="versionToAccept"><fmt:message key="termsofservice.user.record.versionLabel"/></label></td>
                 <td>
                     <select id="versionToAccept" name="versionToAccept">
-                        <c:forEach var="doc" items="${allDocuments}">
+                        <c:forEach var="doc" items="${acceptableDocuments}">
                             <option value="<c:out value="${doc.version}"/>" ${doc.version eq currentVersion ? 'selected' : ''}>
                                 <c:out value="${doc.version}"/> (<fmt:message key="termsofservice.status.${doc.status}"/>)
                             </option>

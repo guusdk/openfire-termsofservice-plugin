@@ -40,7 +40,8 @@ public interface TosAcceptanceService
      * version, once recorded, does not need to be recorded again.
      *
      * @param username the accepting account (cannot be null).
-     * @param version the version identifier being accepted (cannot be null).
+     * @param version the version identifier being accepted (cannot be null). This must not be a draft, see
+     *                {@link org.igniterealtime.openfire.plugin.termsofservice.document.TosDocument#isAcceptable()}.
      * @param mechanism a label identifying how the acceptance was obtained (cannot be null); use
      *                  {@link AcceptanceMechanism#label()} for a mechanism this plugin ships, or any other
      *                  distinctive string for one it does not.

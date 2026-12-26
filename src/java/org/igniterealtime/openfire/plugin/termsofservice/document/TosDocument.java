@@ -132,4 +132,19 @@ public final class TosDocument
     {
         return replacedAt == null ? null : new Date(replacedAt.getTime());
     }
+
+    /**
+     * Whether an acceptance of this document can be recorded. This is not the case for a draft: as its text can still
+     * change, the text that is activated could differ from the text that was accepted.
+     *
+     * This needs to be checked where a version is chosen from all versions, as an administrator does for a user. It does
+     * not need to be checked for a version that was obtained from {@link TosDocumentService#getCurrent()}, as is done
+     * during login: that is never a draft, and a version does not become a draft again after it was activated.
+     *
+     * @return true if this document is, or has been, current.
+     */
+    public boolean isAcceptable()
+    {
+        return status != TosDocumentStatus.DRAFT;
+    }
 }
