@@ -1,9 +1,8 @@
 <%@ page
     import="org.igniterealtime.openfire.plugin.termsofservice.TermsOfServicePlugin,
         org.igniterealtime.openfire.plugin.termsofservice.UrlUtil,
-        org.jivesoftware.util.CookieUtils,
         org.jivesoftware.util.ParamUtils,
-        org.jivesoftware.util.StringUtils,
+        org.slf4j.LoggerFactory,
         java.util.HashMap,
         java.util.Map"
     errorPage="error.jsp"%>
@@ -22,18 +21,16 @@
     final TosDocumentService documentService = plugin.getDocumentService();
 
     final boolean save = request.getParameter("save") != null;
-
-    final Cookie csrfCookie = CookieUtils.getCookie(request, "csrf");
-    final String csrfParam = ParamUtils.getParameter(request, "csrf");
+    // Openfire verifies the token of every request except GET. Therefore, only a POST request may change something.
+    final boolean refused = save && !"POST".equals(request.getMethod());
 
     // Values stored in "errors" are i18n keys (resolved via <fmt:message> below), not literal text, so this page
     // stays translatable.
     final Map<String, String> errors = new HashMap<>();
-    if (save) {
-        if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.notSaved");
-        }
-
+    if (refused) {
+        LoggerFactory.getLogger(TermsOfServicePlugin.class).debug("Refusing to save settings: the request from {} uses method {} instead of POST.", request.getRemoteAddr(), request.getMethod());
+        errors.put("notSaved", "termsofservice.error.notSaved");
+    } else if (save) {
         final boolean enabled = ParamUtils.getBooleanParameter(request, "enabled", false);
         final String announcedProtocol = ParamUtils.getParameter(request, "announcedProtocol", true);
         final String announcedHost = ParamUtils.getParameter(request, "announcedHost", true);
@@ -66,9 +63,6 @@
         }
     }
 
-    final String csrf = StringUtils.randomString(15);
-    CookieUtils.setCookie(request, response, "csrf", csrf, -1);
-    pageContext.setAttribute("csrf", csrf);
     pageContext.setAttribute("errors", errors);
 
     pageContext.setAttribute("enabled", TermsOfServicePlugin.ENABLED.getValue());
@@ -96,11 +90,13 @@
 </head>
 <body>
 
+<admin:FlashMessage/>
+
 <c:if test="${param.settingsSaved eq 'true'}">
     <admin:infobox type="success"><fmt:message key="termsofservice.settings.saved"/></admin:infobox>
 </c:if>
-<c:if test="${not empty errors['csrf']}">
-    <admin:infobox type="error"><fmt:message key="${errors['csrf']}"/></admin:infobox>
+<c:if test="${not empty errors['notSaved']}">
+    <admin:infobox type="error"><fmt:message key="${errors['notSaved']}"/></admin:infobox>
 </c:if>
 <c:if test="${not empty errors['announcedPort']}">
     <admin:infobox type="error">

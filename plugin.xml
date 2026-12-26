@@ -12,6 +12,7 @@
     <databaseKey>termsofservice</databaseKey>
     <databaseVersion>0</databaseVersion>
     <minServerVersion>5.2.0</minServerVersion>
+    <csrfProtectionEnabled>true</csrfProtectionEnabled>
 
     <adminconsole>
         <tab id="tab-server">

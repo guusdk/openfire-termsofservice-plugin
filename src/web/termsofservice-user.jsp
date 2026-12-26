@@ -5,10 +5,10 @@
         org.igniterealtime.openfire.plugin.termsofservice.acceptance.TosAcceptanceService,
         org.igniterealtime.openfire.plugin.termsofservice.document.TosDocument,
         org.igniterealtime.openfire.plugin.termsofservice.document.TosDocumentService,
+        org.jivesoftware.admin.FlashMessageTag,
         org.jivesoftware.openfire.XMPPServer,
-        org.jivesoftware.util.CookieUtils,
         org.jivesoftware.util.ParamUtils,
-        org.jivesoftware.util.StringUtils,
+        org.slf4j.LoggerFactory,
         java.util.HashMap,
         java.util.List,
         java.util.Map"
@@ -24,8 +24,13 @@
     webManager.init(pageContext);
     final String username = ParamUtils.getParameter(request, "username");
     if (username == null || username.isBlank()) {
-        // Not using sendError(): the page that it shows cannot display the characters of every language.
-        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        // When Openfire refuses a form, it redirects to this page without the username. Only show why it was refused.
+        final boolean formRefused = session.getAttribute(FlashMessageTag.ERROR_MESSAGE_KEY) != null;
+        pageContext.setAttribute("formRefused", formRefused);
+        if (!formRefused) {
+            // Not using sendError(): the page that it shows cannot display the characters of every language.
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        }
 %>
 <html>
 <head>
@@ -33,7 +38,10 @@
     <meta name="pageID" content="user-summary"/>
 </head>
 <body>
-<admin:infobox type="error"><fmt:message key="termsofservice.user.error.noUsername"/></admin:infobox>
+<c:choose>
+    <c:when test="${formRefused}"><admin:FlashMessage/></c:when>
+    <c:otherwise><admin:infobox type="error"><fmt:message key="termsofservice.user.error.noUsername"/></admin:infobox></c:otherwise>
+</c:choose>
 </body>
 </html>
 <%
@@ -45,16 +53,16 @@
     final TosAcceptanceService acceptanceService = plugin.getAcceptanceService();
     final TosDocumentService documentService = plugin.getDocumentService();
 
-    final Cookie csrfCookie = CookieUtils.getCookie(request, "csrf");
-    final String csrfParam = ParamUtils.getParameter(request, "csrf");
     // Values stored in "errors" are i18n keys (resolved via <fmt:message> below).
     final Map<String, String> errors = new HashMap<>();
 
     final boolean recordAcceptance = request.getParameter("recordAcceptance") != null;
-    if (recordAcceptance) {
-        if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.notSaved");
-        }
+    // Openfire verifies the token of every request except GET. Therefore, only a POST request may change something.
+    final boolean refused = recordAcceptance && !"POST".equals(request.getMethod());
+    if (refused) {
+        LoggerFactory.getLogger(TermsOfServicePlugin.class).debug("Refusing to record acceptance: the request from {} uses method {} instead of POST.", request.getRemoteAddr(), request.getMethod());
+        errors.put("notSaved", "termsofservice.error.notSaved");
+    } else if (recordAcceptance) {
         final String versionToAccept = ParamUtils.getParameter(request, "versionToAccept");
         if (versionToAccept == null || versionToAccept.isBlank()) {
             errors.put("versionToAccept", "termsofservice.user.error.chooseVersion");
@@ -69,9 +77,6 @@
         }
     }
 
-    final String csrf = StringUtils.randomString(15);
-    CookieUtils.setCookie(request, response, "csrf", csrf, -1);
-    pageContext.setAttribute("csrf", csrf);
     pageContext.setAttribute("errors", errors);
     pageContext.setAttribute("username", username);
 
@@ -90,11 +95,13 @@
 </head>
 <body>
 
+<admin:FlashMessage/>
+
 <c:if test="${param.recorded eq 'true'}">
     <admin:infobox type="success"><fmt:message key="termsofservice.user.recorded"/></admin:infobox>
 </c:if>
-<c:if test="${not empty errors['csrf']}">
-    <admin:infobox type="error"><fmt:message key="${errors['csrf']}"/></admin:infobox>
+<c:if test="${not empty errors['notSaved']}">
+    <admin:infobox type="error"><fmt:message key="${errors['notSaved']}"/></admin:infobox>
 </c:if>
 <c:if test="${not empty errors['versionToAccept']}">
     <admin:infobox type="error"><fmt:message key="${errors['versionToAccept']}"/></admin:infobox>

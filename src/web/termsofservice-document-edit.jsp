@@ -4,9 +4,8 @@
         org.igniterealtime.openfire.plugin.termsofservice.document.TosDocumentService,
         org.igniterealtime.openfire.plugin.termsofservice.document.TosDocumentStatus,
         org.jivesoftware.openfire.XMPPServer,
-        org.jivesoftware.util.CookieUtils,
         org.jivesoftware.util.ParamUtils,
-        org.jivesoftware.util.StringUtils,
+        org.slf4j.LoggerFactory,
         java.util.HashMap,
         java.util.Map,
         java.util.Optional"
@@ -36,16 +35,16 @@
     }
     TosDocument document = existing.get();
 
-    final Cookie csrfCookie = CookieUtils.getCookie(request, "csrf");
-    final String csrfParam = ParamUtils.getParameter(request, "csrf");
     // Values stored in "errors" are i18n keys (resolved via <fmt:message> below).
     final Map<String, String> errors = new HashMap<>();
 
     final boolean save = request.getParameter("save") != null;
-    if (save) {
-        if (csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals(csrfParam)) {
-            errors.put("csrf", "termsofservice.error.notSaved");
-        }
+    // Openfire verifies the token of every request except GET. Therefore, only a POST request may change something.
+    final boolean refused = save && !"POST".equals(request.getMethod());
+    if (refused) {
+        LoggerFactory.getLogger(TermsOfServicePlugin.class).debug("Refusing to save draft: the request from {} uses method {} instead of POST.", request.getRemoteAddr(), request.getMethod());
+        errors.put("notSaved", "termsofservice.error.notSaved");
+    } else if (save) {
         if (document.getStatus() != TosDocumentStatus.DRAFT) {
             errors.put("save", "termsofservice.documentEdit.notEditable"); // rendered with the status as its {0} param below
         }
@@ -58,9 +57,6 @@
         }
     }
 
-    final String csrf = StringUtils.randomString(15);
-    CookieUtils.setCookie(request, response, "csrf", csrf, -1);
-    pageContext.setAttribute("csrf", csrf);
     pageContext.setAttribute("errors", errors);
     pageContext.setAttribute("document", document);
     pageContext.setAttribute("editable", document.getStatus() == TosDocumentStatus.DRAFT);
@@ -72,14 +68,16 @@
 </head>
 <body>
 
+<admin:FlashMessage/>
+
 <c:if test="${param.created eq 'true'}">
     <admin:infobox type="success"><fmt:message key="termsofservice.documentEdit.created"/></admin:infobox>
 </c:if>
 <c:if test="${param.saved eq 'true'}">
     <admin:infobox type="success"><fmt:message key="termsofservice.documentEdit.saved"/></admin:infobox>
 </c:if>
-<c:if test="${not empty errors['csrf']}">
-    <admin:infobox type="error"><fmt:message key="${errors['csrf']}"/></admin:infobox>
+<c:if test="${not empty errors['notSaved']}">
+    <admin:infobox type="error"><fmt:message key="${errors['notSaved']}"/></admin:infobox>
 </c:if>
 <c:if test="${not empty errors['save']}">
     <admin:infobox type="error">
