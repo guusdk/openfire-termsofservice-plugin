@@ -45,6 +45,7 @@ public interface TosAcceptanceService
      *                  {@link AcceptanceMechanism#label()} for a mechanism this plugin ships, or any other
      *                  distinctive string for one it does not.
      * @return the record that is now on file for this account and version (never null).
+     * @throws RuntimeException if the acceptance cannot be saved, for example due to a database failure.
      */
     @Nonnull
     TosAcceptanceRecord recordAcceptance(@Nonnull String username, @Nonnull String version, @Nonnull String mechanism);

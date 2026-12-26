@@ -222,7 +222,12 @@ public class Sasl2TosTaskProvider implements Sasl2TaskProvider
                 // again on a later connection (until the version changes). An anonymous session has no such
                 // account: its acceptance covers only this one negotiation, which is why getOfferedTasks() offers
                 // this task on every anonymous authentication rather than trying to remember a prior one.
-                acceptanceService.recordAcceptance(username, offeredDocument.getVersion(), AcceptanceMechanism.SASL2_TASK.label());
+                try {
+                    acceptanceService.recordAcceptance(username, offeredDocument.getVersion(), AcceptanceMechanism.SASL2_TASK.label());
+                } catch (final RuntimeException e) {
+                    // The user did accept. As nothing is on record, the user is asked again on the next login (XEP-0520, section 3.5).
+                    Sasl2TosTaskProvider.Log.debug("Completing the login of '{}', although the acceptance of version '{}' could not be saved.", username, offeredDocument.getVersion());
+                }
             }
             return Sasl2TaskResult.completed();
         }

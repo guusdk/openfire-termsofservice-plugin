@@ -251,6 +251,24 @@ public class Sasl2TosTaskProviderTest
     }
 
     /**
+     * Verifies that the login of a user that accepted the terms completes, even if that cannot be saved.
+     */
+    @Test
+    public void testCompletesWhenAcceptanceCannotBeSaved() throws Exception
+    {
+        // Setup test fixture.
+        when(acceptances.recordAcceptance(any(), any(), any())).thenThrow(new RuntimeException("Simulated failure."));
+        final Sasl2Task task = createProvider(true).createTask(Sasl2TosTaskProvider.TASK_NAME, context);
+        task.begin(next());
+
+        // Execute system under test.
+        final Sasl2TaskResult result = task.onTaskData(accept("v1"));
+
+        // Verify result.
+        assertEquals(Sasl2TaskResult.Type.COMPLETED, result.getType(), "The login of a user that accepted the terms was not completed.");
+    }
+
+    /**
      * Verifies that a client cannot accept another version than the one that was offered.
      */
     @Test
