@@ -84,7 +84,14 @@ public class TosServlet extends HttpServlet
             return;
         }
 
-        final Optional<TosDocument> current = documentService.getCurrent();
+        final Optional<TosDocument> current;
+        try {
+            current = documentService.getCurrent();
+        } catch (final RuntimeException e) {
+            // Already logged by the document service.
+            resp.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            return;
+        }
         if (current.isEmpty()) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;

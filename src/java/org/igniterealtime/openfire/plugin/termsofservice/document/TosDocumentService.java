@@ -48,6 +48,8 @@ public interface TosDocumentService
      * The document currently being enforced, if any.
      *
      * @return the current document, or empty if no version has ever been activated (never null).
+     * @throws RuntimeException if it cannot be determined whether there is a current document, for example due to a
+     *                          database failure. A caller must not treat this as the absence of a current document.
      */
     @Nonnull
     Optional<TosDocument> getCurrent();

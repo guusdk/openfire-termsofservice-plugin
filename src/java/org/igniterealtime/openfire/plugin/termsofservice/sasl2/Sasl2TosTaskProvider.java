@@ -18,7 +18,6 @@ package org.igniterealtime.openfire.plugin.termsofservice.sasl2;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.dom4j.QName;
-import org.igniterealtime.openfire.plugin.termsofservice.UrlUtil;
 import org.igniterealtime.openfire.plugin.termsofservice.acceptance.AcceptanceMechanism;
 import org.igniterealtime.openfire.plugin.termsofservice.acceptance.TosAcceptanceService;
 import org.igniterealtime.openfire.plugin.termsofservice.document.TosDocument;
@@ -29,12 +28,15 @@ import org.jivesoftware.openfire.sasl.task.Sasl2Task;
 import org.jivesoftware.openfire.sasl.task.Sasl2TaskContext;
 import org.jivesoftware.openfire.sasl.task.Sasl2TaskProvider;
 import org.jivesoftware.openfire.sasl.task.Sasl2TaskResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * The SASL2 task ({@link Sasl2TaskProvider}) that enforces terms-of-service acceptance during authentication,
@@ -64,26 +66,32 @@ import java.util.function.BooleanSupplier;
  */
 public class Sasl2TosTaskProvider implements Sasl2TaskProvider
 {
+    private static final Logger Log = LoggerFactory.getLogger(Sasl2TosTaskProvider.class);
+
     public static final String NAMESPACE = "urn:xmpp:tos:0";
     public static final String TASK_NAME = "TOS-ACCEPT";
 
     private final TosDocumentService documentService;
     private final TosAcceptanceService acceptanceService;
     private final BooleanSupplier enabled;
+    private final Supplier<String> termsUrl;
 
     /**
      * @param documentService where the currently-applicable version is looked up (cannot be null).
      * @param acceptanceService where prior acceptances are checked and new ones are recorded (cannot be null).
      * @param enabled whether the requirement is switched on at all; consulted on every check, so that disabling it
      *                administratively takes effect for the very next authentication attempt (cannot be null).
+     * @param termsUrl provides the URL at which a peer can read the current terms (cannot be null).
      */
     public Sasl2TosTaskProvider(@Nonnull final TosDocumentService documentService,
                                  @Nonnull final TosAcceptanceService acceptanceService,
-                                 @Nonnull final BooleanSupplier enabled)
+                                 @Nonnull final BooleanSupplier enabled,
+                                 @Nonnull final Supplier<String> termsUrl)
     {
         this.documentService = documentService;
         this.acceptanceService = acceptanceService;
         this.enabled = enabled;
+        this.termsUrl = termsUrl;
     }
 
     @Override
@@ -107,7 +115,15 @@ public class Sasl2TosTaskProvider implements Sasl2TaskProvider
         if (!enabled.getAsBoolean()) {
             return List.of();
         }
-        final Optional<TosDocument> current = documentService.getCurrent();
+        final Optional<TosDocument> current;
+        try {
+            current = documentService.getCurrent();
+        } catch (final RuntimeException e) {
+            // Openfire skips a provider that throws an exception here, which would complete the login. Offer the task
+            // instead: it fails with a temporary error when it is selected while the problem persists.
+            Log.debug("Offering task {} to '{}', although the current terms of service are unavailable: it is unknown if they have been accepted.", TASK_NAME, context.getAuthorizationIdentity());
+            return context.getCompletedTaskNames().contains(TASK_NAME) ? List.of() : List.of(TASK_NAME);
+        }
         if (current.isEmpty()) {
             // Enabled, but no version has ever been activated: there is nothing to enforce yet.
             return List.of();
@@ -172,13 +188,20 @@ public class Sasl2TosTaskProvider implements Sasl2TaskProvider
         @Nonnull
         public Sasl2TaskResult begin(@Nonnull final Element next) throws SaslFailureException
         {
-            final TosDocument current = documentService.getCurrent()
-                .orElseThrow(() -> new SaslFailureException(Failure.TEMPORARY_AUTH_FAILURE, "No terms of service version is currently configured."));
+            final TosDocument current;
+            try {
+                current = documentService.getCurrent()
+                    .orElseThrow(() -> new SaslFailureException(Failure.TEMPORARY_AUTH_FAILURE, "No terms of service version is currently configured."));
+            } catch (final RuntimeException e) {
+                // Sasl2Task has a logger of its own, which hides the one of this class.
+                Sasl2TosTaskProvider.Log.debug("Refusing the login of '{}' with a temporary failure: the current terms of service are unavailable.", context.getAuthorizationIdentity());
+                throw new SaslFailureException(Failure.TEMPORARY_AUTH_FAILURE, "The terms of service are temporarily unavailable.");
+            }
             this.offeredDocument = current;
 
             final Element terms = DocumentHelper.createElement(QName.get("terms", NAMESPACE));
             terms.addAttribute("version", current.getVersion());
-            terms.setText(UrlUtil.getAnnouncedTermsUrl());
+            terms.setText(termsUrl.get());
             return Sasl2TaskResult.taskData(terms);
         }
 

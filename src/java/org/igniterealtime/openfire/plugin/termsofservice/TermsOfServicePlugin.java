@@ -132,7 +132,7 @@ public class TermsOfServicePlugin implements Plugin
         acceptanceService = new DefaultTosAcceptanceService();
         documentService = new DefaultTosDocumentService();
 
-        taskProvider = new Sasl2TosTaskProvider(documentService, acceptanceService, ENABLED::getValue);
+        taskProvider = new Sasl2TosTaskProvider(documentService, acceptanceService, ENABLED::getValue, UrlUtil::getAnnouncedTermsUrl);
         Sasl2TaskManager.getInstance().register(taskProvider);
 
         for ( final String publicResource : publicResources )

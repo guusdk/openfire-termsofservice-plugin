@@ -96,7 +96,8 @@ public class DefaultTosDocumentService implements TosDocumentService
             return rs.next() ? Optional.of(map(rs)) : Optional.empty();
         } catch (final SQLException e) {
             Log.error("Unable to retrieve the current terms-of-service document.", e);
-            return Optional.empty();
+            // Must not be reported as "there is no current document": that would silently lift the requirement to accept it.
+            throw new RuntimeException("Unable to retrieve the current terms-of-service document.", e);
         } finally {
             DbConnectionManager.closeConnection(rs, pstmt, con);
         }
